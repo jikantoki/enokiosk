@@ -23,13 +23,13 @@ main{flex:1;display:flex;flex-direction:column;gap:1.1rem;min-height:0}
 #hero{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;flex:1.25;min-height:0}
 body.no-gpu #hero{grid-template-columns:repeat(3,1fr)}
 body.no-gpu #card-gpu{display:none}
-#detail-grid{display:grid;grid-template-columns:1.25fr 1.1fr 1.25fr 1fr;gap:1.1rem;flex:1;min-height:0}
-body.no-temps #detail-grid{grid-template-columns:1.25fr 1.1fr 1.25fr}
+#detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;flex:1;min-height:0}
+body.no-temps #detail-grid{grid-template-columns:repeat(3,1fr)}
 body.no-temps #card-temps{display:none}
 
 .card{background:var(--card);border-radius:var(--radius);padding:1.25rem 1.4rem;
   display:flex;flex-direction:column;gap:.55rem;min-width:0;min-height:0;overflow:hidden}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;min-width:0}
 .label{font-size:1.05rem;font-weight:700;letter-spacing:.12em;color:var(--muted);white-space:nowrap;flex:none}
 .sub{font-size:.92rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right}
 .big-row{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:0}
