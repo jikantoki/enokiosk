@@ -106,3 +106,16 @@ CLI引数 `--host` / `--port` / `--config` でも上書きできます。
 - Intel等: DRM sysfs + `lspci` の名称（使用率は取れない機種ではVRAM%や温度のみ）
 - 温度: `/sys/class/hwmon`、無ければ `/sys/class/thermal`（Raspberry Pi等）
 - CPU/メモリ/ストレージ/ネットワーク: `/proc` と `/sys` のみで取得
+
+## Apache リバースプロキシ（kiosk.enoki.xyz）
+
+ENOKIOSK自体は `127.0.0.1:6000` のまま、Apache経由でHTTPS公開する設定例が
+`packaging/apache2/kiosk-enoki-xyz.conf` にあります（HTTP→HTTPSリダイレクト、
+Let's Encrypt証明書、`/api` もそのまま中継）。
+
+```sh
+sudo cp packaging/apache2/kiosk-enoki-xyz.conf /etc/apache2/sites-available/
+sudo a2enmod proxy proxy_http headers rewrite ssl
+sudo a2ensite kiosk-enoki-xyz
+sudo apache2ctl configtest && sudo systemctl reload apache2
+```
