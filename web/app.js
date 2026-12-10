@@ -1,6 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let history = [], refreshMs = 1000, show = {};
+const deviceHist = { storage: {}, gpu: {} };  // per-device series for rotating cards
+const rotateIdx = count => count > 1 ? Math.floor(Date.now() / 5000) % count : 0;
 
 const fmtBytes = b => {
   if (b == null) return "–";
@@ -119,11 +121,13 @@ function render(d) {
     `空き <b>${fmtBytes(m.available)}</b>　キャッシュ <b>${fmtBytes(m.cached)}</b>` +
     (m.swap_total ? `　swap <b>${Math.round(m.swap_usage)}%</b>` : "");
 
-  // Storage (hero = 最も使用率の高いマウント)
-  const st = [...d.storage].sort((a, b) => b.usage - a.usage)[0];
+  // Storage (hero = 5秒ごとにマウントを切り替え)
+  const stIdx = rotateIdx(d.storage.length);
+  const st = d.storage[stIdx];
   if (st) {
     setBig("storage-usage", st.usage); setRing("ring-storage", st.usage);
-    $("storage-sub").textContent = st.mount;
+    $("storage-sub").textContent = st.mount +
+      (d.storage.length > 1 ? `　${stIdx + 1}/${d.storage.length}` : "");
     $("storage-name").textContent = `${fmtBytes(st.used)} / ${fmtBytes(st.total)}`;
     $("storage-detail").innerHTML = `空き <b>${fmtBytes(st.free)}</b>　${st.device} (${st.fstype})`;
   }
@@ -135,11 +139,12 @@ function render(d) {
   // GPU (hero = 最も使用率の高いGPU)
   const gpus = d.gpus || [];
   document.body.classList.toggle("no-gpu", show.gpu === false || gpus.length === 0);
-  const g = [...gpus].sort((a, b) => (b.usage ?? -1) - (a.usage ?? -1))[0];
+  const gIdx = rotateIdx(gpus.length);
+  const g = gpus[gIdx];
   if (g) {
     const headline = g.usage != null ? g.usage : g.vram_usage;
     setBig("gpu-usage", headline); setRing("ring-gpu", headline);
-    $("gpu-sub").textContent = gpus.length > 1 ? `${gpus.length} 基` : g.vendor;
+    $("gpu-sub").textContent = gpus.length > 1 ? `${gIdx + 1}/${gpus.length} 基` : g.vendor;
     $("gpu-name").textContent = g.name;
     const parts = [];
     if (g.vram_total) parts.push(`VRAM <b>${fmtBytes(g.vram_used)} / ${fmtBytes(g.vram_total)}</b>` +
@@ -149,8 +154,7 @@ function render(d) {
       (g.power_limit_w ? ` / ${Math.round(g.power_limit_w)} W` : ""));
     if (g.fan_percent != null) parts.push(`ファン <b>${Math.round(g.fan_percent)}%</b>`);
     if (g.clock_mhz) parts.push(`${Math.round(g.clock_mhz)} MHz`);
-    if (g.driver) parts.push(`driver ${g.driver}`);
-    $("gpu-detail").innerHTML = parts.join("　") || "詳細情報なし";
+    $("gpu-detail").innerHTML = parts.join(" ") || "詳細情報なし";
   }
 
   // Network
@@ -172,8 +176,8 @@ function render(d) {
   // Graphs (過去5分)
   drawSpark($("spark-cpu"), [{ data: hist("cpu"), color: "#4cc2ff", fill: "rgba(76,194,255,.16)", fixedMax: 100 }]);
   drawSpark($("spark-memory"), [{ data: hist("memory"), color: "#3ddc84", fill: "rgba(61,220,132,.16)", fixedMax: 100 }]);
-  drawSpark($("spark-storage"), [{ data: hist("storage"), color: "#ffb340", fill: "rgba(255,179,64,.16)", fixedMax: 100 }]);
-  drawSpark($("spark-gpu"), [{ data: hist("gpu"), color: "#ff7ab6", fill: "rgba(255,122,182,.16)", fixedMax: 100 }]);
+  drawSpark($("spark-storage"), [{ data: (st && deviceHist.storage[st.mount]) || hist("storage"), color: "#ffb340", fill: "rgba(255,179,64,.16)", fixedMax: 100 }]);
+  drawSpark($("spark-gpu"), [{ data: (g && deviceHist.gpu[g.name]) || hist("gpu"), color: "#ff7ab6", fill: "rgba(255,122,182,.16)", fixedMax: 100 }]);
   drawSpark($("spark-net"), [
     { data: hist("down").map(v => v * 8 / 1e6), color: "#4cc2ff", fill: "rgba(76,194,255,.14)" },
     { data: hist("up").map(v => v * 8 / 1e6), color: "#b388ff" },
@@ -193,6 +197,12 @@ async function tick() {
       down: d.network.down_rate, up: d.network.up_rate,
     });
     if (history.length > 300) history = history.slice(-300);
+    for (const s of d.storage)
+      (deviceHist.storage[s.mount] ??= []).push(s.usage);
+    for (const g of d.gpus || [])
+      (deviceHist.gpu[g.name] ??= []).push(g.usage ?? g.vram_usage);
+    for (const map of [deviceHist.storage, deviceHist.gpu])
+      for (const k in map) if (map[k].length > 300) map[k] = map[k].slice(-300);
     render(d);
   } catch (e) {
     document.body.classList.add("offline");

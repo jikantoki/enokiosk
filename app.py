@@ -313,6 +313,8 @@ class Collector:
             name = name.strip()
             if name == "lo" or (wanted and name not in wanted):
                 continue
+            if not wanted and name.startswith(("br-", "veth", "docker", "virbr")):
+                continue  # container/VM bridges would double-count traffic
             f = rest.split()
             cur[name] = (int(f[0]), int(f[8]))  # rx_bytes, tx_bytes
         ifaces = []
@@ -482,8 +484,8 @@ class Collector:
         storage, net = self.storage(), self.network()
         gpus, temps = self.gpus(), self.temperatures()
         ff = self.fastfetch.get()
-        if ff.get("cpu_name"):
-            cpu["name"] = ff["cpu_name"]
+        if ff.get("cpu_name") and len(ff["cpu_name"]) > len(cpu["name"]):
+            cpu["name"] = ff["cpu_name"]  # /proc name is often more specific
         if ff.get("cores_physical"):
             cpu["cores_physical"] = int(ff["cores_physical"])
         if ff.get("cpu_freq_max_mhz") and not cpu.get("freq_max_mhz"):

@@ -17,7 +17,7 @@ header{display:flex;justify-content:space-between;align-items:baseline}
 .dot.bad{background:var(--red);box-shadow:0 0 .8rem var(--red)}
 .muted{color:var(--muted);font-weight:500;letter-spacing:.03em}
 .head-right{display:flex;gap:1.4rem;align-items:baseline;font-size:1rem}
-#clock{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+#clock{font-size:2.7rem;letter-spacing:.02em;font-weight:700;font-variant-numeric:tabular-nums}
 
 main{flex:1;display:flex;flex-direction:column;gap:1.1rem;min-height:0}
 #hero{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;flex:1.25;min-height:0}
@@ -30,8 +30,8 @@ body.no-temps #card-temps{display:none}
 .card{background:var(--card);border-radius:var(--radius);padding:1.25rem 1.4rem;
   display:flex;flex-direction:column;gap:.55rem;min-width:0;min-height:0;overflow:hidden}
 .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}
-.label{font-size:1.05rem;font-weight:700;letter-spacing:.12em;color:var(--muted)}
-.sub{font-size:.92rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.label{font-size:1.05rem;font-weight:700;letter-spacing:.12em;color:var(--muted);white-space:nowrap;flex:none}
+.sub{font-size:.92rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:right}
 .big-row{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:0}
 .ring{position:absolute;height:100%;max-height:11rem;aspect-ratio:1;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:9;stroke-linecap:round}
