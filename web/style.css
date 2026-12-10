@@ -21,11 +21,9 @@ header{display:flex;justify-content:space-between;align-items:baseline}
 
 main{flex:1;display:flex;flex-direction:column;gap:1.1rem;min-height:0}
 #hero{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;flex:1.25;min-height:0}
-body.no-gpu #hero{grid-template-columns:repeat(3,1fr)}
-body.no-gpu #card-gpu{display:none}
 #detail-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1rem;flex:1;min-height:0}
-body.no-temps #detail-grid{grid-template-columns:repeat(3,1fr)}
-body.no-temps #card-temps{display:none}
+body.no-gpu #detail-grid{grid-template-columns:repeat(3,1fr)}
+body.no-gpu #card-gpu{display:none}
 
 .card{background:var(--card);border-radius:var(--radius);padding:1.25rem 1.4rem;
   display:flex;flex-direction:column;gap:.55rem;min-width:0;min-height:0;overflow:hidden}
@@ -47,12 +45,22 @@ body.no-temps #card-temps{display:none}
 .spark.tall{flex:1;min-height:2.6rem;height:auto}
 .spark-label{font-size:.75rem;color:var(--muted);text-align:right;margin-top:-.35rem}
 
-/* cores */
-#cores{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.4rem,1fr));gap:.55rem .8rem;align-content:start;overflow:hidden}
-.core{font-size:.78rem;color:var(--muted)}
-.core .bar{height:.5rem;background:var(--card2);border-radius:.3rem;margin-top:.22rem;overflow:hidden}
-.core .fill{height:100%;background:var(--accent);border-radius:.3rem;transition:width .6s}
-.core.hot .fill{background:var(--amber)} .core.max .fill{background:var(--red)}
+/* cores: Windowsタスクマネージャー風グリッド */
+#cores{display:grid;gap:.45rem;flex:1;min-height:0}
+.core{position:relative;background:var(--card2);border-radius:.6rem;overflow:hidden;min-height:0}
+.core canvas{position:absolute;inset:0;width:100%;height:100%}
+.core .core-label{position:absolute;top:.18rem;left:.45rem;font-size:.78rem;color:var(--muted);
+  font-variant-numeric:tabular-nums;z-index:1}
+.core .core-label b{color:var(--text);font-weight:600}
+
+/* GPU meters */
+.gpu-name{text-align:left}
+.meter{display:flex;flex-direction:column;gap:.3rem}
+.meter-top{display:flex;justify-content:space-between;font-size:.95rem;color:var(--muted)}
+.meter-top b{color:var(--text);font-size:1.25rem;font-variant-numeric:tabular-nums}
+.bar.big-bar{height:1rem;border-radius:.5rem;margin-top:0}
+.bar .fill.vram{background:#ff7ab6}
+#card-gpu .detail{text-align:left}
 
 /* rows (storage / temps) */
 .rows{display:flex;flex-direction:column;gap:.7rem;overflow:hidden}
@@ -86,7 +94,6 @@ body.offline main{opacity:.35}
 }
 @media (max-height:640px),(max-width:1100px){
   .spark,.spark-label{display:none}
-  #card-temps .row:nth-child(n+5){display:none}
   .big{font-size:3.1rem}
 }
 @media (max-width:900px){

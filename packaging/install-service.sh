@@ -69,7 +69,7 @@ done
 run install -d -m 0755 "$LIBDIR" "$LIBDIR/web" "$CONFDIR"
 run install -m 0644 "$SRC/app.py" "$SRC/fastfetch.jsonc" "$LIBDIR/"
 run install -m 0644 "$SRC/web/index.html" "$SRC/web/api.html" \
-                    "$SRC/web/style.css" "$SRC/web/app.js" "$LIBDIR/web/"
+                    "$SRC/web/style.css" "$SRC/web/app.js" "$SRC/web/favicon.svg" "$LIBDIR/web/"
 if [ -f "$CONFDIR/config.json" ]; then
   echo "Keeping existing $CONFDIR/config.json"
 else
@@ -87,6 +87,8 @@ else
   install -d -m 0755 /usr/share/applications /usr/share/metainfo
   install -m 0644 "$SRC/packaging/$ID.desktop" /usr/share/applications/
   install -m 0644 "$SRC/packaging/$ID.metainfo.xml" /usr/share/metainfo/
+  install -d -m 0755 /usr/share/icons/hicolor/scalable/apps
+  install -m 0644 "$SRC/web/favicon.svg" /usr/share/icons/hicolor/scalable/apps/$ID.svg
 fi
 
 # systemd unit: enable = start at boot, then start now

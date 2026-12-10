@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ENOKIOSK</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -57,16 +58,16 @@
       <div class="spark-label">過去5分</div>
     </article>
 
-    <article class="card hero-card" id="card-gpu">
-      <div class="card-head"><span class="label">GPU</span><span class="sub" id="gpu-sub"></span></div>
+    <article class="card hero-card" id="card-cputemp">
+      <div class="card-head"><span class="label">CPU温度</span><span class="sub" id="cputemp-sub"></span></div>
       <div class="big-row">
         <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>
-          <circle class="ring-fg" id="ring-gpu" cx="60" cy="60" r="52"/></svg>
-        <div class="big" id="gpu-usage">–<small>%</small></div>
+          <circle class="ring-fg" id="ring-cputemp" cx="60" cy="60" r="52"/></svg>
+        <div class="big" id="cputemp-value">–<small>°C</small></div>
       </div>
-      <div class="name" id="gpu-name">—</div>
-      <div class="detail" id="gpu-detail">—</div>
-      <canvas class="spark" id="spark-gpu"></canvas>
+      <div class="name" id="cputemp-name">—</div>
+      <div class="detail" id="cputemp-detail">—</div>
+      <canvas class="spark" id="spark-cputemp"></canvas>
       <div class="spark-label">過去5分</div>
     </article>
   </section>
@@ -92,9 +93,19 @@
       <div class="detail" id="net-detail">—</div>
     </article>
 
-    <article class="card" id="card-temps">
-      <div class="card-head"><span class="label">温度</span><span class="sub">°C</span></div>
-      <div id="temps" class="rows"></div>
+    <article class="card" id="card-gpu">
+      <div class="card-head"><span class="label">GPU</span><span class="sub" id="gpu-sub"></span></div>
+      <div class="name gpu-name" id="gpu-name">—</div>
+      <div class="meter">
+        <div class="meter-top"><span>GPU使用率</span><b id="gpu-usage">–%</b></div>
+        <div class="bar big-bar"><div class="fill" id="gpu-usage-bar"></div></div>
+      </div>
+      <div class="meter">
+        <div class="meter-top"><span>VRAM使用率</span><b id="gpu-vram">–%</b></div>
+        <div class="bar big-bar"><div class="fill vram" id="gpu-vram-bar"></div></div>
+      </div>
+      <div class="detail" id="gpu-detail">—</div>
+      <canvas class="spark tall" id="spark-gpu"></canvas>
     </article>
   </section>
 </main>

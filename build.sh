@@ -35,11 +35,12 @@ install -d -m 0755 \
   "$STAGE/lib/systemd/system" \
   "$STAGE/usr/share/applications" \
   "$STAGE/usr/share/metainfo" \
+  "$STAGE/usr/share/icons/hicolor/scalable/apps" \
   "$STAGE/usr/share/doc/enokiosk"
 
 install -m 0644 "$SRC/app.py" "$SRC/fastfetch.jsonc" "$STAGE/usr/lib/enokiosk/"
 install -m 0644 "$SRC/web/index.html" "$SRC/web/api.html" \
-                "$SRC/web/style.css" "$SRC/web/app.js" \
+                "$SRC/web/style.css" "$SRC/web/app.js" "$SRC/web/favicon.svg" \
                 "$STAGE/usr/lib/enokiosk/web/"
 install -m 0640 "$SRC/config.json" "$STAGE/etc/enokiosk/config.json"
 install -m 0644 "$SRC/packaging/enokiosk.service" "$STAGE/lib/systemd/system/"
@@ -47,6 +48,8 @@ install -m 0644 "$SRC/packaging/xyz.enoki.kiosk.desktop" \
                 "$STAGE/usr/share/applications/"
 install -m 0644 "$SRC/packaging/xyz.enoki.kiosk.metainfo.xml" \
                 "$STAGE/usr/share/metainfo/"
+install -m 0644 "$SRC/web/favicon.svg" \
+                "$STAGE/usr/share/icons/hicolor/scalable/apps/xyz.enoki.kiosk.svg"
 install -m 0644 "$SRC/README.md" "$STAGE/usr/share/doc/enokiosk/README.md"
 
 printf '#!/bin/sh\nexec python3 /usr/lib/enokiosk/app.py --config /etc/enokiosk/config.json "$@"\n' \

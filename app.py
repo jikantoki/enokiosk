@@ -525,8 +525,16 @@ class Collector:
                                   if x.get("vram_used") is not None and x.get("vram_total") else None,
                     "power_w": None, "clock_mhz": x.get("clock_mhz"),
                 })
+        cpu_temp = None
+        for keys in (("package",), ("tctl",), ("cpu",), ("coretemp",), ("k10temp",), ("zenpower",)):
+            hit = next((t for t in temps
+                        if any(k in (t["label"] + " " + t["chip"]).lower() for k in keys)), None)
+            if hit:
+                cpu_temp = {"celsius": hit["celsius"], "label": hit["label"]}
+                break
         return {
             "time": time.time(),
+            "cpu_temperature": cpu_temp,
             "hostname": socket.gethostname(),
             "system": {"os": ff.get("os"), "kernel": ff.get("kernel"),
                        "host": ff.get("host"), "fastfetch": self.fastfetch.available},
@@ -638,13 +646,14 @@ def make_handler(cfg, sampler):
                 return self._send(200, b'{"ok":true}', "application/json")
             # static files (whitelist, no directory traversal)
             name = "index.html" if path in ("/", "/index.html") else path.lstrip("/")
-            if name in ("index.html", "api.html", "style.css", "app.js"):
+            if name in ("index.html", "api.html", "style.css", "app.js", "favicon.svg"):
                 f = WEB / name
                 if f.exists():
                     ctype = {"index.html": "text/html; charset=utf-8",
                              "api.html": "text/html; charset=utf-8",
                              "style.css": "text/css; charset=utf-8",
-                             "app.js": "text/javascript; charset=utf-8"}[name]
+                             "app.js": "text/javascript; charset=utf-8",
+                             "favicon.svg": "image/svg+xml"}[name]
                     return self._send(200, f.read_bytes(), ctype)
             self._send(404, b'{"error":"not found"}', "application/json")
 

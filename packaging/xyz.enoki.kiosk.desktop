@@ -3,6 +3,6 @@ Type=Application
 Name=ENOKIOSK
 Comment=Server load kiosk display (xyz.enoki.kiosk)
 Exec=xdg-open http://localhost:6000
-Icon=utilities-system-monitor
+Icon=xyz.enoki.kiosk
 Terminal=false
 Categories=System;Monitor;

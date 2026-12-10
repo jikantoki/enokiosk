@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 let history = [], refreshMs = 1000, show = {};
 const deviceHist = { storage: {}, gpu: {} };  // per-device series for rotating cards
+let coreHist = [], cpuTempHist = [];
 const rotateIdx = count => count > 1 ? Math.floor(Date.now() / 5000) % count : 0;
 
 const fmtBytes = b => {
@@ -82,6 +83,37 @@ function drawSpark(canvas, series) {
 
 const hist = key => history.map(p => p[key]);
 
+let coreCells = [];
+function renderCores(cores) {
+  const box = $("cores");
+  if (coreCells.length !== cores.length) {
+    box.innerHTML = cores.map((_, i) =>
+      `<div class="core"><canvas></canvas>` +
+      `<span class="core-label">#${i} <b></b></span></div>`).join("");
+    coreCells = [...box.children].map(el => ({
+      canvas: el.querySelector("canvas"), label: el.querySelector("b"),
+    }));
+  }
+  if (!cores.length) return;
+  // コア数とカードの縦横比から列数を自動決定 (Windowsタスクマネージャー風)
+  const aspect = (box.clientWidth || 4) / (box.clientHeight || 3);
+  const cols = Math.max(1, Math.min(cores.length,
+    Math.round(Math.sqrt(cores.length * aspect))));
+  const rows = Math.ceil(cores.length / cols);
+  box.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  box.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+  cores.forEach((v, i) => {
+    coreCells[i].label.textContent = `${Math.round(v)}%`;
+    drawSpark(coreCells[i].canvas, [{
+      data: coreHist[i] || [v],
+      color: v >= 90 ? "#ff5c5c" : v >= 70 ? "#ffb340" : "#4cc2ff",
+      fill: v >= 90 ? "rgba(255,92,92,.25)" : v >= 70 ? "rgba(255,179,64,.25)"
+                    : "rgba(76,194,255,.25)",
+      fixedMax: 100,
+    }]);
+  });
+}
+
 function render(d) {
   document.body.classList.remove("offline");
   $("dot").classList.remove("bad");
@@ -108,9 +140,7 @@ function render(d) {
       (c.freq_max_mhz && c.freq_max_mhz !== c.freq_mhz ? ` (最大 ${(c.freq_max_mhz / 1000).toFixed(2)})` : "") + "　" : "") +
     `load <b>${c.load.map(x => x.toFixed(2)).join(" / ")}</b>`;
   $("load").textContent = "load " + c.load.map(x => x.toFixed(2)).join(" / ");
-  $("cores").innerHTML = (show.cores === false ? [] : c.cores).map((v, i) =>
-    `<div class="core ${v >= 90 ? "max" : v >= 70 ? "hot" : ""}">#${i} ${Math.round(v)}%` +
-    `<div class="bar"><div class="fill" style="width:${v}%"></div></div></div>`).join("");
+  renderCores(show.cores === false ? [] : c.cores);
 
   // Memory
   const m = d.memory;
@@ -136,16 +166,23 @@ function render(d) {
     `<span class="v"><b>${Math.round(s.usage)}%</b>　${fmtBytes(s.used)} / ${fmtBytes(s.total)}</span></div>` +
     `<div class="bar"><div class="fill ${barClass(s.usage)}" style="width:${s.usage}%"></div></div></div>`).join("");
 
-  // GPU (hero = 最も使用率の高いGPU)
+  // GPU (右下、5秒ごとに切り替え、使用率とVRAM使用率を同時表示)
   const gpus = d.gpus || [];
   document.body.classList.toggle("no-gpu", show.gpu === false || gpus.length === 0);
   const gIdx = rotateIdx(gpus.length);
   const g = gpus[gIdx];
   if (g) {
-    const headline = g.usage != null ? g.usage : g.vram_usage;
-    setBig("gpu-usage", headline); setRing("ring-gpu", headline);
     $("gpu-sub").textContent = gpus.length > 1 ? `${gIdx + 1}/${gpus.length} 基` : g.vendor;
     $("gpu-name").textContent = g.name;
+    const setMeter = (valId, barId, pct) => {
+      $(valId).textContent = pct == null ? "–%" : `${Math.round(pct)}%`;
+      const bar = $(barId);
+      bar.style.width = (pct ?? 0) + "%";
+      bar.className = "fill" + (barId.includes("vram") ? " vram" : "") +
+        (pct >= 90 ? " crit" : pct >= 75 ? " warn" : "");
+    };
+    setMeter("gpu-usage", "gpu-usage-bar", g.usage);
+    setMeter("gpu-vram", "gpu-vram-bar", g.vram_usage);
     const parts = [];
     if (g.vram_total) parts.push(`VRAM <b>${fmtBytes(g.vram_used)} / ${fmtBytes(g.vram_total)}</b>` +
       (g.vram_usage != null ? ` (${Math.round(g.vram_usage)}%)` : ""));
@@ -166,17 +203,24 @@ function render(d) {
   $("net-detail").innerHTML = n.interfaces.map(i =>
     `${i.name}: ↓${fmtBytes(i.rx_total)} ↑${fmtBytes(i.tx_total)}`).join("　");
 
-  // Temperatures
-  const temps = d.temperatures || [];
-  document.body.classList.toggle("no-temps", show.temperatures === false || temps.length === 0);
-  $("temps").innerHTML = temps.slice(0, 8).map(t =>
-    `<div class="row"><div class="row-top"><span class="k">${t.label}</span>` +
-    `<span class="temp-v ${t.celsius >= 90 ? "crit" : t.celsius >= 75 ? "warn" : ""}">${t.celsius.toFixed(0)}°</span></div></div>`).join("");
+  // CPU temperature (右上の丸)
+  const ct = d.cpu_temperature;
+  if (ct) {
+    $("cputemp-value").innerHTML = `${Math.round(ct.celsius)}<small>°C</small>`;
+    const ring = $("ring-cputemp");
+    ring.style.strokeDashoffset = 326.7 * (1 - Math.min(ct.celsius, 100) / 100);
+    ring.style.stroke = ct.celsius >= 90 ? "var(--red)"
+      : ct.celsius >= 75 ? "var(--amber)" : "var(--green)";
+    $("cputemp-name").textContent = ct.label;
+    $("cputemp-detail").innerHTML =
+      ct.celsius >= 90 ? "高温です" : ct.celsius >= 75 ? "やや高温" : "正常範囲";
+  }
 
   // Graphs (過去5分)
   drawSpark($("spark-cpu"), [{ data: hist("cpu"), color: "#4cc2ff", fill: "rgba(76,194,255,.16)", fixedMax: 100 }]);
   drawSpark($("spark-memory"), [{ data: hist("memory"), color: "#3ddc84", fill: "rgba(61,220,132,.16)", fixedMax: 100 }]);
   drawSpark($("spark-storage"), [{ data: (st && deviceHist.storage[st.mount]) || hist("storage"), color: "#ffb340", fill: "rgba(255,179,64,.16)", fixedMax: 100 }]);
+  drawSpark($("spark-cputemp"), [{ data: cpuTempHist, color: "#3ddc84", fill: "rgba(61,220,132,.16)", fixedMax: 100 }]);
   drawSpark($("spark-gpu"), [{ data: (g && deviceHist.gpu[g.name]) || hist("gpu"), color: "#ff7ab6", fill: "rgba(255,122,182,.16)", fixedMax: 100 }]);
   drawSpark($("spark-net"), [
     { data: hist("down").map(v => v * 8 / 1e6), color: "#4cc2ff", fill: "rgba(76,194,255,.14)" },
@@ -203,6 +247,12 @@ async function tick() {
       (deviceHist.gpu[g.name] ??= []).push(g.usage ?? g.vram_usage);
     for (const map of [deviceHist.storage, deviceHist.gpu])
       for (const k in map) if (map[k].length > 300) map[k] = map[k].slice(-300);
+    d.cpu.cores.forEach((v, i) => (coreHist[i] ??= []).push(v));
+    coreHist.forEach(a => { if (a.length > 300) a.splice(0, a.length - 300); });
+    if (d.cpu_temperature) {
+      cpuTempHist.push(d.cpu_temperature.celsius);
+      if (cpuTempHist.length > 300) cpuTempHist = cpuTempHist.slice(-300);
+    }
     render(d);
   } catch (e) {
     document.body.classList.add("offline");
