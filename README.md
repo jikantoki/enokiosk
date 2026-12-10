@@ -8,8 +8,8 @@ Python 3.9+ の標準ライブラリのみで動作します（追加インス�
 ## インストール（推奨: .deb）
 
 ```sh
-./packaging/build-deb.sh                 # dist/enokiosk_1.0.0_all.deb を生成
-sudo apt install ./dist/enokiosk_1.0.0_all.deb
+./build.sh                               # dist/enokiosk.deb を生成
+sudo apt install ./dist/enokiosk.deb
 ```
 
 インストール時に自動で以下が行われます。
@@ -17,7 +17,7 @@ sudo apt install ./dist/enokiosk_1.0.0_all.deb
 - 依存パッケージのインストール: `python3`、`fastfetch`、`nvidia-smi`、`pciutils`
   - fastfetch は Debian 13+ / Ubuntu 25.04+ のリポジトリにあります。
     それ以前の環境では公式 .deb / PPA を先に入れるか、
-    `ENOKIOSK_DEPENDS="python3, pciutils" ./packaging/build-deb.sh` で依存を外してください
+    `ENOKIOSK_DEPENDS="python3, pciutils" ./build.sh` で依存を外してください
   - `nvidia-smi` は Ubuntu では仮想パッケージ（ドライバに合う `nvidia-utils-*` が入ります）、
     Debian では non-free の実パッケージです
 - 専用システムユーザー `enokiosk` の作成（video / render グループにも追加）
