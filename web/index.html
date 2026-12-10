@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ENOKIOSK</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="title"><span id="dot" class="dot"></span><span id="title">ENOKIOSK</span>
+    <span id="hostname" class="muted"></span><span id="system" class="muted"></span></div>
+  <div class="head-right">
+    <span id="uptime" class="muted"></span>
+    <span id="clock"></span>
+  </div>
+</header>
+
+<main>
+  <section id="hero">
+    <article class="card hero-card" id="card-cpu">
+      <div class="card-head"><span class="label">CPU</span><span class="sub" id="cpu-cores"></span></div>
+      <div class="big-row">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ring-cpu" cx="60" cy="60" r="52"/></svg>
+        <div class="big" id="cpu-usage">–<small>%</small></div>
+      </div>
+      <div class="name" id="cpu-name">—</div>
+      <div class="detail" id="cpu-detail">—</div>
+      <canvas class="spark" id="spark-cpu"></canvas>
+      <div class="spark-label">過去5分</div>
+    </article>
+
+    <article class="card hero-card" id="card-memory">
+      <div class="card-head"><span class="label">メモリ</span><span class="sub" id="mem-sub"></span></div>
+      <div class="big-row">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ring-memory" cx="60" cy="60" r="52"/></svg>
+        <div class="big" id="mem-usage">–<small>%</small></div>
+      </div>
+      <div class="name" id="mem-name">—</div>
+      <div class="detail" id="mem-detail">—</div>
+      <canvas class="spark" id="spark-memory"></canvas>
+      <div class="spark-label">過去5分</div>
+    </article>
+
+    <article class="card hero-card" id="card-storage">
+      <div class="card-head"><span class="label">ストレージ</span><span class="sub" id="storage-sub"></span></div>
+      <div class="big-row">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ring-storage" cx="60" cy="60" r="52"/></svg>
+        <div class="big" id="storage-usage">–<small>%</small></div>
+      </div>
+      <div class="name" id="storage-name">—</div>
+      <div class="detail" id="storage-detail">—</div>
+      <canvas class="spark" id="spark-storage"></canvas>
+      <div class="spark-label">過去5分</div>
+    </article>
+
+    <article class="card hero-card" id="card-gpu">
+      <div class="card-head"><span class="label">GPU</span><span class="sub" id="gpu-sub"></span></div>
+      <div class="big-row">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="ring-bg" cx="60" cy="60" r="52"/>
+          <circle class="ring-fg" id="ring-gpu" cx="60" cy="60" r="52"/></svg>
+        <div class="big" id="gpu-usage">–<small>%</small></div>
+      </div>
+      <div class="name" id="gpu-name">—</div>
+      <div class="detail" id="gpu-detail">—</div>
+      <canvas class="spark" id="spark-gpu"></canvas>
+      <div class="spark-label">過去5分</div>
+    </article>
+  </section>
+
+  <section id="detail-grid">
+    <article class="card" id="card-cores">
+      <div class="card-head"><span class="label">CPU コア別</span><span class="sub" id="load"></span></div>
+      <div id="cores"></div>
+    </article>
+
+    <article class="card" id="card-storage-list">
+      <div class="card-head"><span class="label">ストレージ詳細</span></div>
+      <div id="storage-list" class="rows"></div>
+    </article>
+
+    <article class="card" id="card-network">
+      <div class="card-head"><span class="label">ネットワーク</span><span class="sub" id="net-iface"></span></div>
+      <div class="net-big">
+        <div><div class="net-label down">▼ DOWN</div><div class="net-value" id="net-down">–</div></div>
+        <div><div class="net-label up">▲ UP</div><div class="net-value" id="net-up">–</div></div>
+      </div>
+      <canvas class="spark tall" id="spark-net"></canvas>
+      <div class="detail" id="net-detail">—</div>
+    </article>
+
+    <article class="card" id="card-temps">
+      <div class="card-head"><span class="label">温度</span><span class="sub">°C</span></div>
+      <div id="temps" class="rows"></div>
+    </article>
+  </section>
+</main>
+<div id="offline">接続できません — 再接続中…</div>
+<script src="app.js"></script>
+</body>
+</html>

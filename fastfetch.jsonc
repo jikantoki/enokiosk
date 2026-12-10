@@ -1,0 +1,1 @@
+{"modules":[{"type":"os"},{"type":"kernel"},{"type":"host"},{"temp":true,"type":"cpu"},{"driverSpecific":true,"temp":true,"type":"gpu"}]}

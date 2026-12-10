@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ENOKIOSK
+Comment=Server load kiosk display (xyz.enoki.kiosk)
+Exec=xdg-open http://localhost:6000
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

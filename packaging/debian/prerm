@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+  remove|deconfigure)
+    if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
+      systemctl stop enokiosk.service >/dev/null 2>&1 || true
+    fi
+    if [ "$1" = "remove" ] && command -v systemctl >/dev/null 2>&1; then
+      systemctl disable enokiosk.service >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+
+exit 0

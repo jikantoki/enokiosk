@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API — ENOKIOSK</title>
+<style>
+  body{background:#0e1116;color:#f2f5f9;font-family:system-ui,"Noto Sans JP",sans-serif;
+       margin:0;padding:2rem;line-height:1.6}
+  h1{font-size:1.4rem;letter-spacing:.08em}
+  a{color:#4cc2ff} code{background:#1d242f;padding:.15em .45em;border-radius:.35em}
+  .card{background:#171c24;border-radius:1rem;padding:1.2rem 1.4rem;margin:1rem 0}
+  pre{background:#0a0d11;border-radius:.8rem;padding:1rem;overflow:auto;
+      font-size:.85rem;max-height:60vh}
+  table{border-collapse:collapse} td{padding:.25rem 1.2rem .25rem 0}
+  td:first-child{color:#8b96a5} .muted{color:#8b96a5}
+  button{background:#1d242f;color:#f2f5f9;border:0;border-radius:.6rem;
+         padding:.5rem 1rem;cursor:pointer;font-size:.95rem}
+</style>
+</head>
+<body>
+<h1>ENOKIOSK API</h1>
+<p class="muted">CORS許可済み（<code>Access-Control-Allow-Origin</code> は設定どおり）。
+他サイトからも <code>fetch()</code> で取得できます。</p>
+
+<div class="card">
+  <table>
+    <tr><td><code>GET /api</code></td><td>このページ（ブラウザ以外からは現在値JSON）</td></tr>
+    <tr><td><code>GET /api/stats</code></td><td>現在の情報一式（JSON）</td></tr>
+    <tr><td><code>GET /api/current</code></td><td>同上（エイリアス）</td></tr>
+    <tr><td><code>GET /api/history</code></td><td>過去5分の時系列（JSON配列）</td></tr>
+    <tr><td><code>GET /healthz</code></td><td>死活確認 <code>{"ok":true}</code></td></tr>
+  </table>
+  <p><code>curl http://localhost:6000/api/stats</code></p>
+</div>
+
+<div class="card">
+  <p><b>現在の情報</b> <span class="muted" id="updated"></span>
+     <button id="pause" type="button">一時停止</button></p>
+  <pre id="json">読み込み中…</pre>
+</div>
+
+<script>
+"use strict";
+let paused = false;
+document.getElementById("pause").onclick = e => {
+  paused = !paused;
+  e.target.textContent = paused ? "再開" : "一時停止";
+};
+async function tick() {
+  if (!paused) {
+    try {
+      const r = await fetch("/api/stats", { cache: "no-store" });
+      const d = await r.json();
+      document.getElementById("json").textContent = JSON.stringify(d, null, 2);
+      document.getElementById("updated").textContent =
+        "更新: " + new Date().toLocaleTimeString("ja-JP");
+    } catch (e) {
+      document.getElementById("updated").textContent = "取得失敗 — 再試行中";
+    }
+  }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body>
+</html>

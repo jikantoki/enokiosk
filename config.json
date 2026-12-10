@@ -1,0 +1,1 @@
+{"cors_origins":["*"],"history_seconds":300,"host":"127.0.0.1","network_interfaces":[],"port":6000,"refresh_ms":1000,"show":{"cores":true,"cpu":true,"gpu":true,"memory":true,"network":true,"storage":true,"temperatures":true},"storage_mounts":[],"title":"ENOKIOSK"}

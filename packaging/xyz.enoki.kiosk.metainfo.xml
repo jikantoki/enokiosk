@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>xyz.enoki.kiosk</id>
+  <name>ENOKIOSK</name>
+  <summary>Display-only server load monitor for kiosk screens</summary>
+  <description>
+    <p>ENOKIOSK shows CPU, memory, storage and GPU usage, network throughput
+    and temperatures on a single Web UI page, readable from a distance on
+    HD to 4K displays. It runs as a systemd service and also exposes the
+    current values as a JSON API.</p>
+  </description>
+  <launchable type="desktop-id">xyz.enoki.kiosk.desktop</launchable>
+  <url type="homepage">https://enoki.xyz</url>
+  <developer id="xyz.enoki">
+    <name>ときえのき</name>
+  </developer>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+</component>

@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+  remove|purge)
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+
+if [ "$1" = "purge" ]; then
+  rm -rf /etc/enokiosk
+  if getent passwd enokiosk >/dev/null; then
+    deluser --system enokiosk >/dev/null 2>&1 || true
+  fi
+  if getent group enokiosk >/dev/null; then
+    delgroup --system enokiosk >/dev/null 2>&1 || true
+  fi
+fi
+
+exit 0

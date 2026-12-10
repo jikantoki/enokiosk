@@ -1,0 +1,37 @@
+#!/bin/sh
+# ENOKIOSK (xyz.enoki.kiosk) postinst: create service user, register and
+# start the systemd service so it also starts automatically at boot.
+set -e
+
+case "$1" in
+  configure)
+    # Dedicated system user (no login, no home)
+    if ! getent passwd enokiosk >/dev/null; then
+      adduser --system --group --no-create-home \
+              --home /nonexistent --shell /usr/sbin/nologin \
+              --gecos "ENOKIOSK server monitor" enokiosk >/dev/null
+    fi
+    # GPU access for nvidia-smi / fastfetch / DRM sysfs, when groups exist
+    for grp in video render; do
+      if getent group "$grp" >/dev/null; then
+        usermod -a -G "$grp" enokiosk || true
+      fi
+    done
+    if [ -f /etc/enokiosk/config.json ]; then
+      chown root:enokiosk /etc/enokiosk/config.json || true
+      chmod 0640 /etc/enokiosk/config.json || true
+    fi
+
+    # Register with systemd: enable (start at boot) and start/restart now.
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl daemon-reload >/dev/null 2>&1 || true
+      systemctl enable enokiosk.service >/dev/null 2>&1 || true
+      if [ -d /run/systemd/system ]; then
+        systemctl restart enokiosk.service >/dev/null 2>&1 || true
+      fi
+    fi
+    echo "ENOKIOSK: http://localhost:6000  (config: /etc/enokiosk/config.json)"
+    ;;
+esac
+
+exit 0
